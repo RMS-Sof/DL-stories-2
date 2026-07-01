@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Learning — Six Case Files</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1E9D8;
+    --paper-dark:#E5DAC2;
+    --ink:#1B2A41;
+    --kraft:#8B6F4E;
+    --rust:#B5502D;
+    --evidence:#2E6E62;
+    --text:#2B241A;
+    --card:#FBF7ED;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 20% 10%, rgba(139,111,78,0.08), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(46,110,98,0.06), transparent 45%),
+      var(--paper);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Lora', serif;
+    min-height:100vh;
+    padding:28px 16px 60px;
+  }
+
+  .wrap{max-width:1000px;margin:0 auto;}
+
+  header{
+    text-align:center;
+    margin-bottom:34px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:.25em;
+    text-transform:uppercase;
+    font-size:11.5px;
+    color:var(--rust);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Special Elite', monospace;
+    font-size:clamp(26px, 4.4vw, 44px);
+    color:var(--ink);
+    margin:0 0 10px;
+    letter-spacing:.5px;
+  }
+  header p.sub{
+    max-width:640px;
+    margin:0 auto;
+    color:#5b4f3d;
+    font-size:15.5px;
+    line-height:1.6;
+    font-style:italic;
+  }
+  .thread{
+    height:1px;
+    background:repeating-linear-gradient(90deg, var(--kraft) 0 6px, transparent 6px 11px);
+    margin:22px auto 0;
+    width:70%;
+    opacity:.7;
+  }
+
+  .tabs{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin:30px 0 0;
+    position:relative;
+    z-index:2;
+  }
+  .tab-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.03em;
+    background:var(--paper-dark);
+    border:1px solid rgba(27,42,65,0.18);
+    border-bottom:none;
+    color:var(--ink);
+    padding:11px 14px 13px;
+    cursor:pointer;
+    border-radius:8px 8px 0 0;
+    opacity:.62;
+    transform:translateY(6px);
+    transition:all .25s ease;
+    max-width:150px;
+    text-align:left;
+    line-height:1.35;
+  }
+  .tab-btn .num{
+    display:block;
+    color:var(--rust);
+    font-weight:600;
+    font-size:11px;
+    margin-bottom:3px;
+  }
+  .tab-btn:hover{opacity:.85; transform:translateY(2px);}
+  .tab-btn.active{
+    background:var(--card);
+    opacity:1;
+    transform:translateY(0);
+    box-shadow:0 -3px 10px rgba(0,0,0,0.06);
+    border-color:rgba(27,42,65,0.22);
+  }
+
+  .panel-holder{
+    background:var(--card);
+    border:1px solid rgba(27,42,65,0.15);
+    border-radius:0 10px 10px 10px;
+    box-shadow:0 12px 30px rgba(43,36,26,0.12);
+    padding:0;
+    overflow:hidden;
+  }
+  .panel{
+    display:none;
+    padding:36px 34px 34px;
+    animation:fadeIn .45s ease;
+    position:relative;
+  }
+  .panel.active{display:block;}
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateY(8px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .case-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .case-title{
+    font-family:'Special Elite', monospace;
+    font-size:24px;
+    color:var(--ink);
+    margin:0 0 6px;
+  }
+  .case-sub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--rust);
+    text-transform:uppercase;
+    letter-spacing:.1em;
+  }
+  .stamp{
+    font-family:'Special Elite', monospace;
+    color:var(--evidence);
+    border:2.5px solid var(--evidence);
+    border-radius:6px;
+    padding:6px 12px;
+    font-size:12px;
+    letter-spacing:.12em;
+    transform:rotate(-6deg);
+    opacity:.85;
+    white-space:nowrap;
+  }
+
+  .story{
+    font-size:16px;
+    line-height:1.85;
+    color:var(--text);
+    position:relative;
+  }
+  .story p{margin:0 0 14px;}
+  .story .lead::first-letter{
+    font-family:'Special Elite', monospace;
+    font-size:44px;
+    color:var(--kraft);
+    float:left;
+    line-height:1;
+    padding:4px 8px 0 0;
+  }
+
+  .divider{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:26px 0 20px;
+    color:var(--kraft);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.15em;
+  }
+  .divider::before, .divider::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:rgba(139,111,78,0.4);
+  }
+
+  .lens{
+    background:var(--paper-dark);
+    border-left:4px solid var(--evidence);
+    border-radius:4px;
+    padding:20px 22px;
+    position:relative;
+  }
+  .lens h3{
+    margin:0 0 10px;
+    font-family:'Special Elite', monospace;
+    font-size:16px;
+    color:var(--evidence);
+  }
+  .lens p{
+    margin:0 0 10px;
+    font-size:14.5px;
+    line-height:1.75;
+    color:#33291c;
+  }
+  .lens p:last-child{margin-bottom:0;}
+  .lens b{color:var(--ink);}
+
+  .terms{
+    margin-top:16px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .term{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    background:var(--card);
+    border:1px solid rgba(27,42,65,0.25);
+    color:var(--ink);
+    padding:5px 10px;
+    border-radius:20px;
+  }
+
+  footer{
+    text-align:center;
+    margin-top:34px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:#8a7c62;
+    letter-spacing:.08em;
+  }
+
+  @media(max-width:640px){
+    .panel{padding:26px 18px;}
+    .tab-btn{max-width:44%;flex:1 1 44%;}
+    .case-head{flex-direction:column;}
+    .stamp{transform:rotate(-4deg);}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Final-Year IT Engineering &middot; Elective Reader</div>
+    <h1>Deep Learning</h1>
+    <p class="sub">Six case files from campuses, gates, and hostel mess halls you already recognise — each one hides a core Deep Learning concept you're expected to know for your exam and your first job.</p>
+    <div class="thread"></div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab-btn active" data-target="p1"><span class="num">Exhibit 01</span>The Gate That Learned to See</button>
+    <button class="tab-btn" data-target="p2"><span class="num">Exhibit 02</span>The Mess Manager's Memory</button>
+    <button class="tab-btn" data-target="p3"><span class="num">Exhibit 03</span>The Archive's Compression Trick</button>
+    <button class="tab-btn" data-target="p4"><span class="num">Exhibit 04</span>The Forger and the Inspector</button>
+    <button class="tab-btn" data-target="p5"><span class="num">Exhibit 05</span>The Borrowed Eyes</button>
+    <button class="tab-btn" data-target="p6"><span class="num">Exhibit 06</span>The Signal That Faded</button>
+  </nav>
+
+  <div class="panel-holder">
+
+    <!-- 1: CNN -->
+    <div class="panel active" id="p1">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 01 — Convolutional Neural Networks</div>
+          <h2 class="case-title">The Gate That Learned to See</h2>
+        </div>
+        <div class="stamp">TRAINED</div>
+      </div>
+      <div class="story">
+        <p class="lead">The new campus gate camera was supposed to recognise registered two-wheelers by their number plates and lift the barrier automatically. The naive first attempt fed the entire image — every one of its hundreds of thousands of pixels — straight into a dense network that tried to memorise which pixel patterns meant "valid plate." It choked instantly: the same plate photographed two inches to the left looked like a completely different set of numbers to a network with no concept of position.</p>
+        <p>The fix was to stop looking at the whole image at once. Small filters — tiny grids of numbers, each just a few pixels wide — were slid across the image piece by piece, each one hunting for a specific simple pattern: a vertical edge here, a horizontal edge there, a sharp corner. Crucially, the same edge-detecting filter was reused across the entire image, so a vertical edge was recognised whether it appeared at the top-left of the frame or the bottom-right.</p>
+        <p>After each pass, the image was shrunk down, keeping only the strongest signal from each small region and discarding the rest — reducing four megapixels to something manageable without losing what mattered. Stack several of these filter-and-shrink passes on top of each other, and the network stopped seeing pixels and started seeing edges, then plate-shaped rectangles, then finally, actual digits — regardless of whether the bike was parked dead centre or drifted to the frame's edge.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is a Convolutional Neural Network</h3>
+        <p>A <b>Convolutional Neural Network (CNN)</b> is built for grid-like data such as images, using small learnable filters called <b>kernels</b> that slide across the input performing a <b>convolution</b> operation — computing a weighted sum over a small local region — to produce a <b>feature map</b> highlighting where that pattern appears. Reusing the same kernel across every position is <b>parameter sharing</b>, which is what makes CNNs far more efficient than a dense network and gives them a useful property called <b>translation invariance</b> — a feature is recognised no matter where it sits in the frame.</p>
+        <p><b>Pooling layers</b> (commonly <b>max pooling</b>) then downsample each feature map, keeping the strongest activation in each region and discarding the rest, which reduces computation and adds a small amount of robustness to shifts and distortions. Stacking convolution and pooling layers builds the same <b>hierarchical feature learning</b> seen in the story — early layers detecting edges, deeper layers combining them into textures, shapes, and eventually whole objects — the architecture behind virtually every modern image-recognition system.</p>
+        <div class="terms">
+          <span class="term">Convolution &amp; Kernels</span>
+          <span class="term">Feature Maps</span>
+          <span class="term">Parameter Sharing</span>
+          <span class="term">Max Pooling</span>
+          <span class="term">Hierarchical Feature Learning</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2: RNN / LSTM -->
+    <div class="panel" id="p2">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 02 — Recurrent Neural Networks &amp; LSTMs</div>
+          <h2 class="case-title">The Mess Manager's Memory</h2>
+        </div>
+        <div class="stamp">TRAINED</div>
+      </div>
+      <div class="story">
+        <p class="lead">The hostel mess manager wanted a model that could predict tomorrow's dinner headcount, so the kitchen would stop over-cooking on quiet nights and running out of food on busy ones. Headcount wasn't a random number each day — it depended heavily on what had happened recently: a dip during exam week, a spike the night before a long weekend, a slow climb back to normal after both had passed.</p>
+        <p>A model that carried forward some memory of recent days, updating that memory one day at a time, worked far better than one that looked at each day in isolation. But it had a frustrating blind spot: it could remember what happened three days ago just fine, but by the time it reached ten or fifteen days back, that earlier information had faded to almost nothing — diluted away by every day since. It completely missed that the same sports-fest headcount spike had happened at the same point in the calendar the year before, because that signal was buried too far back for its short memory to hold onto.</p>
+        <p>The upgraded version solved this with a set of internal gates that decided, at every single day, what old information was worth keeping, what new information was worth adding, and what should simply be let go. The fest-week pattern from weeks earlier could now be deliberately preserved in memory, untouched by the ordinary days in between, and pulled back out exactly when it became relevant again.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is a Recurrent Network with Long-Term Memory</h3>
+        <p>A <b>Recurrent Neural Network (RNN)</b> processes sequential data by maintaining a <b>hidden state</b> that is updated at every time step, letting information from earlier steps influence the interpretation of later ones — well suited to time series, text, and any data where order matters. However, plain RNNs suffer from the <b>vanishing gradient problem</b>: when errors are propagated backward through many time steps, the gradient shrinks so much that information from far in the past barely influences learning at all, giving RNNs an effectively short memory.</p>
+        <p>The <b>LSTM (Long Short-Term Memory)</b> network fixes this with a more elaborate internal structure built around a <b>cell state</b> that can carry information across many time steps largely unchanged, controlled by three learned gates: a <b>forget gate</b> (what to discard), an <b>input gate</b> (what new information to add), and an <b>output gate</b> (what to expose to the next step). A related, lighter-weight alternative is the <b>GRU (Gated Recurrent Unit)</b>. Both architectures underpin classic sequence tasks — time-series forecasting, speech recognition, and text generation — before attention-based Transformer architectures became dominant for language.</p>
+        <div class="terms">
+          <span class="term">Recurrent Neural Network</span>
+          <span class="term">Hidden State</span>
+          <span class="term">Vanishing Gradient Problem</span>
+          <span class="term">LSTM Gates (Forget/Input/Output)</span>
+          <span class="term">GRU</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3: Autoencoders -->
+    <div class="panel" id="p3">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 03 — Autoencoders</div>
+          <h2 class="case-title">The Archive's Compression Trick</h2>
+        </div>
+        <div class="stamp">TRAINED</div>
+      </div>
+      <div class="story">
+        <p class="lead">The central library's digitisation project had scanned forty years of old journals into high-resolution images, and the storage bill was becoming a real problem. A network was trained with an unusual assignment: take an image in, squeeze it down into a much smaller representation, and then rebuild the original image from that squeezed-down version as closely as possible.</p>
+        <p>At first this sounded pointless — why train a network to reproduce exactly what you fed it? But the squeezing was the point. To compress a scanned page into a fraction of its original size and still reconstruct it accurately, the network was forced to learn which details actually mattered — the ink strokes forming letters and diagrams — and discard the redundant, predictable parts, like uniform white margins, that could be reconstructed cheaply without storing every pixel.</p>
+        <p>Months later, the same trained network found a second job nobody had planned for. When a torn, water-damaged, or badly mis-scanned page was fed in, the network's reconstruction came out noticeably worse than usual — because it had only ever learned to compress and rebuild normal, well-formed pages. That gap between the original and the reconstruction became a built-in damage detector: a large gap flagged a page for a human to check, without anyone ever training the network explicitly to spot damage.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is an Autoencoder</h3>
+        <p>An <b>autoencoder</b> is a neural network trained to reconstruct its own input, built from two halves: an <b>encoder</b> that compresses the input into a smaller internal representation called the <b>latent space</b> (or bottleneck), and a <b>decoder</b> that reconstructs the original input from that compressed representation. Because the bottleneck is smaller than the input, the network is forced to learn an efficient, meaningful compression rather than simply copying data through — making autoencoders useful for <b>dimensionality reduction</b> and <b>denoising</b>.</p>
+        <p>The library's second use case is <b>anomaly detection</b> via <b>reconstruction error</b>: a network trained only on normal data reconstructs normal inputs well and unusual inputs poorly, so the gap between input and output — the reconstruction loss — becomes a natural anomaly score, widely used for fraud detection, industrial fault detection, and medical imaging. A related generative variant, the <b>Variational Autoencoder (VAE)</b>, structures the latent space so that new, realistic samples can be generated by sampling from it directly.</p>
+        <div class="terms">
+          <span class="term">Encoder / Decoder</span>
+          <span class="term">Latent Space / Bottleneck</span>
+          <span class="term">Reconstruction Error</span>
+          <span class="term">Anomaly Detection</span>
+          <span class="term">Variational Autoencoder</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4: GANs -->
+    <div class="panel" id="p4">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 04 — Generative Adversarial Networks</div>
+          <h2 class="case-title">The Forger and the Inspector</h2>
+        </div>
+        <div class="stamp">TRAINED</div>
+      </div>
+      <div class="story">
+        <p class="lead">The design club's project for the tech fest was ambitious: generate entirely new, realistic student ID card portraits for a mock exhibit, without photographing a single real person. Early output from a single network trained to "produce faces" was unusable — blurry, asymmetric, obviously synthetic.</p>
+        <p>The breakthrough came from turning it into a contest between two networks instead of one. The first, a forger, tried to generate convincing fake portraits from random noise. The second, an inspector, was shown a mix of real portraits and the forger's fakes, and had one job: correctly tell which was which. Early on, the inspector caught the forger easily — the fakes were laughably bad.</p>
+        <p>But every time the inspector caught a fake, that failure was fed back to the forger as a lesson in exactly what had given it away, and the forger adjusted. Every time the forger slipped a convincing fake past the inspector, that was fed back as a lesson too, sharpening the inspector's eye for next time. Neither network was ever satisfied for long: the moment the forger got good at one trick, the inspector adapted to catch it, pushing the forger to find a better one.</p>
+        <p>After enough rounds of this arms race, the forger's portraits stopped looking synthetic at all — and, fittingly, the club's biggest challenge at the exhibit was convincing visitors that none of the faces on display belonged to a real student.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is a Generative Adversarial Network</h3>
+        <p>A <b>Generative Adversarial Network (GAN)</b> pits two networks against each other in a <b>minimax game</b>: the <b>generator</b> takes random noise as input and tries to produce data realistic enough to fool the second network, while the <b>discriminator</b> is trained to distinguish real training data from the generator's fakes. Both networks improve through the same adversarial process the story describes — the generator's loss increases when the discriminator correctly spots a fake, pushing it to improve, while the discriminator's loss increases when it's fooled, pushing it to sharpen its own judgment.</p>
+        <p>Training reaches a rough equilibrium when the generator's outputs become statistically indistinguishable from real data, at which point the discriminator can do no better than random guessing. GANs are the foundation of much of modern generative image synthesis, style transfer, and deepfake technology, and training them is notoriously unstable — a known failure mode called <b>mode collapse</b> occurs when the generator finds one narrow trick that reliably fools the discriminator and stops exploring anything else.</p>
+        <div class="terms">
+          <span class="term">Generator vs Discriminator</span>
+          <span class="term">Minimax Game</span>
+          <span class="term">Adversarial Training</span>
+          <span class="term">Nash Equilibrium</span>
+          <span class="term">Mode Collapse</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5: Transfer Learning -->
+    <div class="panel" id="p5">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 05 — Transfer Learning</div>
+          <h2 class="case-title">The Borrowed Eyes</h2>
+        </div>
+        <div class="stamp">TRAINED</div>
+      </div>
+      <div class="story">
+        <p class="lead">A biology-and-CS joint project wanted to build an app that could identify the handful of bird species that actually visit the campus, from a photo alone. The obvious problem: training a CNN from scratch needs hundreds of thousands of labelled images, and the team had exactly two hundred photos of campus birds, taken over one patient semester with a zoom lens.</p>
+        <p>Training from scratch on two hundred images would have been hopeless — nowhere near enough data for a network to learn to recognise edges, textures, and feathers on its own from nothing. So instead, they started with a network that had already been trained by someone else, on millions of general images spanning thousands of categories, and had already learned to detect edges, textures, colours, and shapes extremely well as a side effect of that training.</p>
+        <p>They kept almost all of that network's early layers exactly as they were — those layers already knew how to see, and re-training them from two hundred bird photos would only make them worse. What they replaced was just the final layer, the one that had originally been trained to output "cat," "car," "chair," and swapped it for a new, small layer trained only to output the seven local bird species they cared about, using their two hundred images purely to teach that last, thin layer.</p>
+        <p>The app worked embarrassingly well for how little data had gone into it — because almost none of what it needed to know had actually come from that data at all.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is Transfer Learning</h3>
+        <p><b>Transfer learning</b> reuses a model already trained on a large, general dataset — a <b>pretrained model</b> such as ResNet or VGG trained on ImageNet — as the starting point for a new, related task with far less data available. Early layers of a CNN learn generic, broadly reusable features (edges, textures, colours), while later layers learn features increasingly specific to the original task's exact categories.</p>
+        <p>The two common strategies are <b>feature extraction</b>, where all pretrained layers are <b>frozen</b> (their weights left untouched) and only a new final layer is trained on the small target dataset — exactly what the bird project did — and <b>fine-tuning</b>, where some of the later pretrained layers are also unfrozen and retrained at a low learning rate to adapt them slightly to the new task. Transfer learning is now the default starting point for most real-world deep learning projects, since training a large network entirely from scratch is rarely practical without enormous labelled datasets and compute budgets to match.</p>
+        <div class="terms">
+          <span class="term">Pretrained Models</span>
+          <span class="term">Frozen Layers</span>
+          <span class="term">Feature Extraction vs Fine-Tuning</span>
+          <span class="term">ImageNet</span>
+          <span class="term">Low-Data Regimes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6: Vanishing/Exploding Gradients & Regularization -->
+    <div class="panel" id="p6">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 06 — Deep Network Training: Gradients &amp; Regularisation</div>
+          <h2 class="case-title">The Signal That Faded</h2>
+        </div>
+        <div class="stamp">TRAINED</div>
+      </div>
+      <div class="story">
+        <p class="lead">The robotics club, chasing better accuracy, kept adding more layers to their vision network — if twenty layers were good, surely fifty would be better. Instead, the fifty-layer version trained worse than the twenty-layer one. Not slightly worse — it barely learned anything at all, and stranger still, the earliest layers of the network seemed to stop updating almost completely, frozen in their random starting state while training dragged on for hours.</p>
+        <p>The problem lived in exactly those early layers. Every training step, the network's error had to travel backward through all fifty layers to reach them, and at each layer the correction signal got multiplied by a small factor. Multiply anything by a number smaller than one, fifty times over, and it shrinks to almost nothing by the time it arrives — the earliest layers were getting a correction signal so faint it might as well have not existed. On a separate unlucky run, the opposite happened: the multiplying factor came out slightly above one instead, and the signal ballooned into enormous, unstable swings that sent training spiralling off in random directions.</p>
+        <p>The fix wasn't one single change but several working together: swapping an activation function that tended to shrink signals for one that didn't squash them nearly as aggressively, adding small "shortcut" connections that let the error signal skip past several layers at once instead of always taking the long multiplying path, and normalising the signal at each layer so it stayed in a stable, well-behaved range throughout training. The fifty-layer network, rebuilt this way, finally started outperforming the twenty-layer one — the way more layers were supposed to work all along.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is the Vanishing/Exploding Gradient Problem</h3>
+        <p>During <b>backpropagation</b>, the gradient of the loss with respect to an early layer's weights is computed as a product of many terms, one per layer, via the chain rule. If those terms are consistently smaller than 1, the product shrinks exponentially with depth — the <b>vanishing gradient problem</b> — leaving early layers barely updated. If the terms are consistently greater than 1, the product grows exponentially instead — the <b>exploding gradient problem</b> — causing unstable, erratic training.</p>
+        <p>The fixes in the story map directly to standard techniques: replacing a saturating activation like <b>sigmoid</b> with <b>ReLU</b> (which doesn't squash large positive signals toward zero) reduces vanishing gradients; <b>residual/skip connections</b>, the core idea behind <b>ResNet</b>, let gradients flow backward through a shortcut path that bypasses several layers, dramatically easing training of very deep networks; and <b>batch normalisation</b> keeps the signal at each layer within a stable, consistent range throughout training, further stabilising gradients. Alongside these, <b>dropout</b> (randomly disabling a fraction of neurons during training) is a widely used complementary technique specifically for preventing overfitting in deep networks, rather than fixing gradient flow itself.</p>
+        <div class="terms">
+          <span class="term">Vanishing / Exploding Gradients</span>
+          <span class="term">ReLU Activation</span>
+          <span class="term">Residual / Skip Connections</span>
+          <span class="term">Batch Normalisation</span>
+          <span class="term">Dropout</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>Exhibits 01–06 &middot; Deep Learning Reader &middot; Compiled for Final-Year Study</footer>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
